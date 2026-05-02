@@ -1,0 +1,19 @@
+body {
+  background: #f5f7fb;
+}
+
+.card {
+  border: none;
+}
+
+.navbar-brand {
+  font-weight: 600;
+}
+
+table th, table td {
+  vertical-align: middle;
+}
+
+.btn-outline-danger {
+  min-width: 100px;
+}

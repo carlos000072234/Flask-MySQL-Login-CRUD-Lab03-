@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block title %}Administrar Usuarios{% endblock %}
+
+{% block content %}
+<div class="card card-modern">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+        <h3 class="fw-bold mb-0">
+            <i class="fas fa-users-cog me-2 text-primary"></i>Administrar Usuarios
+        </h3>
+    </div>
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table id="tablaAdmin" class="table table-modern table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ usuario[0] }}</td>
+                        <td>{{ usuario[1] }}</td>
+                        <td>{{ usuario[2] }}</td>
+                        <td>
+                            {% if usuario[3] == 'admin' %}
+                                <span class="badge bg-danger">Admin</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Usuario</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-warning" onclick="cambiarRol({{ usuario[0] }}, '{{ usuario[1] }}', '{{ usuario[3] }}')">
+                                <i class="fas fa-user-tag"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    function cambiarRol(id, nombre, rolActual) {
+        const nuevoRol = rolActual === 'admin' ? 'usuario' : 'admin';
+        window.location.href = `/admin/cambiar_rol/${id}?nuevo_rol=${nuevoRol}`;
+    }
+</script>
+{% endblock %}

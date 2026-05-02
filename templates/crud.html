@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+
+{% block title %}Panel de Control{% endblock %}
+
+{% block content %}
+<div class="card card-modern">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+        <div class="row align-items-center">
+            <div class="col">
+                <h3 class="fw-bold mb-0">
+                    <i class="fas fa-table me-2 text-primary"></i>Gestión de Usuarios
+                </h3>
+                <p class="text-muted mt-2">Administra los registros de tu sistema</p>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-success btn-modern" data-bs-toggle="modal" data-bs-target="#modalAgregar">
+                    <i class="fas fa-plus me-2"></i>Nuevo Usuario
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table id="tablaUsuarios" class="table table-modern table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ usuario[0] }}</td>
+                        <td class="fw-semibold">{{ usuario[1] }}</td>
+                        <td>{{ usuario[2] }}</td>
+                        <td>
+                            {% if usuario[3] == 'admin' %}
+                                <span class="badge bg-danger px-3 py-2">Administrador</span>
+                            {% else %}
+                                <span class="badge bg-secondary px-3 py-2">Usuario</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1" 
+                                    onclick="editarUsuario({{ usuario[0] }}, '{{ usuario[1] }}', '{{ usuario[2] }}', '{{ usuario[3] }}')"
+                                    title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" 
+                                    onclick="confirmarEliminar({{ usuario[0] }}, '{{ usuario[1] }}')"
+                                    title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Agregar Usuario -->
+<div class="modal fade" id="modalAgregar" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus me-2"></i>Nuevo Usuario
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/agregar">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" class="form-control" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rol</label>
+                        <select class="form-select" name="rol">
+                            <option value="usuario">Usuario</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#tablaUsuarios').DataTable({
+            language: {
+                url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
+            },
+            pageLength: 10
+        });
+    });
+    
+    function editarUsuario(id, nombre, email, rol) {
+        Swal.fire({
+            title: 'Editar Usuario',
+            html: `
+                <input id="nombre" class="swal2-input" placeholder="Nombre" value="${nombre}">
+                <input id="email" class="swal2-input" placeholder="Email" value="${email}">
+                <select id="rol" class="swal2-select">
+                    <option value="usuario" ${rol === 'usuario' ? 'selected' : ''}>Usuario</option>
+                    <option value="admin" ${rol === 'admin' ? 'selected' : ''}>Administrador</option>
+                </select>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Guardar',
+            cancelButtonText: 'Cancelar',
+            preConfirm: () => {
+                return {
+                    nombre: document.getElementById('nombre').value,
+                    email: document.getElementById('email').value,
+                    rol: document.getElementById('rol').value
+                };
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch(`/editar/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        'nombre': result.value.nombre,
+                        'email': result.value.email,
+                        'rol': result.value.rol
+                    })
+                }).then(() => {
+                    Swal.fire('Actualizado', 'Usuario actualizado correctamente', 'success');
+                    setTimeout(() => window.location.reload(), 1500);
+                });
+            }
+        });
+    }
+</script>
+{% endblock %}
